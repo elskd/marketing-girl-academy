@@ -4,7 +4,7 @@ export const ranks=[['NPC',0],['Curious Bitch',150],['Marketing Intern',450],['S
 export type Progress={lesson_id:string;step:number;completed:boolean;updated_at:string};
 export function useLearning(userId:string){
  const [rows,setRows]=useState<Progress[]>([]),[xp,setXp]=useState(0),[status,setStatus]=useState('Загрузка');
- async function refresh(){const [p,x]=await Promise.all([supabase.from('lesson_progress').select('lesson_id,step,completed,updated_at').eq('user_id',userId),supabase.from('xp_events').select('xp').eq('user_id',userId)]);if(p.error||x.error){setStatus('Ошибка синхронизации');return;}setRows(p.data||[]);setXp((x.data||[]).reduce((s,r)=>s+r.xp,0));setStatus('Синхронизировано');}
+ async function refresh(){const [p,x]=await Promise.all([supabase.from('lesson_progress').select('lesson_id,step,completed,updated_at').eq('user_id',userId).eq('course_id','marketing-girl'),supabase.from('xp_events').select('xp').eq('user_id',userId).eq('course_id','marketing-girl')]);if(p.error||x.error){setStatus('Ошибка синхронизации');return;}setRows(p.data||[]);setXp((x.data||[]).reduce((s,r)=>s+r.xp,0));setStatus('Синхронизировано');}
  useEffect(()=>{void refresh();const reload=()=>void refresh();window.addEventListener('focus',reload);window.addEventListener('online',reload);return()=>{window.removeEventListener('focus',reload);window.removeEventListener('online',reload)}},[userId]);
  const rank=ranks.filter(r=>r[1]<=xp).at(-1)||ranks[0];const next=ranks.find(r=>r[1]>xp);
  return {rows,xp,status,rank,next,refresh,completed:rows.filter(r=>r.completed).length};
